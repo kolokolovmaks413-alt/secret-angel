@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Тайный ангел — жеребьёвка</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#111827"/>
+  <link rel="icon" href="icons/icon-192.png">
+  <style>
+    :root{--bg:#0f172a;--card:#111827;--muted:#6b7280;--text:#e5e7eb;--acc:#22c55e;--err:#ef4444;}
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue","Noto Sans",sans-serif;background:linear-gradient(180deg,#0b1220,#0f172a);color:var(--text)}
+    .container{max-width:960px;margin:0 auto;padding:20px}
+    .card{background:rgba(17,24,39,.75);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+    h1{font-size:28px;margin:0 0 12px}
+    h2{font-size:18px;color:#cbd5e1;margin:18px 0 8px}
+    p.small{color:var(--muted);font-size:14px;margin-top:6px}
+    input,textarea,select,button{width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:#0b1020;color:var(--text);outline:none}
+    input::placeholder,textarea::placeholder{color:#9ca3af}
+    button{background:linear-gradient(180deg,#22c55e,#16a34a);border:none;font-weight:700;cursor:pointer;transition:.2s transform}
+    button:hover{transform:translateY(-1px)}
+    .row{display:grid;grid-template-columns:1fr;gap:12px}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .muted{color:var(--muted)}
+    .chip{display:inline-flex;align-items:center;gap:8px;background:#0b1020;border:1px dashed rgba(255,255,255,.1);padding:8px 10px;border-radius:999px;font-size:12px}
+    .list{display:flex;flex-wrap:wrap;gap:8px}
+    .danger{background:linear-gradient(180deg,#ef4444,#dc2626)}
+    .secondary{background:linear-gradient(180deg,#334155,#1f2937)}
+    .link{color:#93c5fd;text-decoration:underline;cursor:pointer}
+    .result{background:#0b1020;border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:12px;margin-top:10px}
+    .badge{font-size:12px;padding:4px 8px;border-radius:8px;background:#0b1020;border:1px solid rgba(255,255,255,.1);color:#cbd5e1}
+    .footer{color:#94a3b8;font-size:12px;text-align:center;margin-top:18px}
+    .hidden{display:none}
+    .table{width:100%;border-collapse:separate;border-spacing:0 8px}
+    .table td{padding:10px;background:#0b1020;border:1px solid rgba(255,255,255,.06)}
+    .table td:first-child{border-radius:10px 0 0 10px}
+    .table td:last-child{border-radius:0 10px 10px 0}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>🎁 Тайный ангел</h1>
+      <div class="row">
+        <label>
+          <b>Список участников</b>
+          <textarea id="names" rows="6" placeholder="Пишите по одному имени на строке:&#10;Аня&#10;Илья&#10;Марина"></textarea>
+          <p class="small">• Минимум 3 человека. • Повторы будут удалены автоматически.</p>
+        </label>
+        <div class="grid-2">
+          <label>
+            <b>Запретные пары (не должен дарить → кому)</b>
+            <textarea id="bans" rows="6" placeholder="Пример:&#10;Аня -> Илья&#10;Илья -> Аня&#10;Марина -> Марина (запрет самому себе добавится автоматически)"></textarea>
+            <p class="small">Можно оставить пустым. Формат: «Имя -> Имя», по одной паре в строке.</p>
+          </label>
+          <div>
+            <b>Опции</b>
+            <div class="list">
+              <label class="chip"><input id="allowLinks" type="checkbox" /> генерировать ссылки для участников</label>
+              <label class="chip"><input id="uniqueReveal" type="checkbox" checked /> режим выдачи «по одному»</label>
+              <label class="chip"><input id="remember" type="checkbox" /> запомнить ввод на этом устройстве</label>
+            </div>
+            <p class="small">«По одному» — показываем результат для каждого участника по очереди, чтобы сохранить секрет.</p>
+          </div>
+        </div>
+        <button id="drawBtn">Запустить жеребьёвку</button>
+        <div id="error" class="result hidden"></div>
+        <div id="afterDraw" class="hidden">
+          <h2>Результаты</h2>
+          <div id="revealPanel" class="result hidden">
+            <div class="list" id="revealList"></div>
+            <p class="small">Нажмите имя и передайте устройство человеку — покажется его получатель. После показа имя пометится как «выдано».</p>
+          </div>
+          <div id="linksPanel" class="result hidden">
+            <b>Ссылки для участников</b>
+            <table class="table" id="linksTable"></table>
+            <p class="small">⚠️ Любая ссылка раскрывает только <i>одного</i> получателя. Не пересылайте чужие ссылки.</p>
+          </div>
+          <div class="row">
+            <button id="retryBtn" class="secondary">Перераздать</button>
+            <button id="resetBtn" class="danger">Сбросить всё</button>
+          </div>
+        </div>
+      </div>
+      <div class="footer">PWA — можно добавить на экран телефона: меню браузера → «На экран Домой». Работает офлайн.</div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
